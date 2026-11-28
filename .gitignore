@@ -1,0 +1,14 @@
+# 本地 Python（无 Docker 时）
+.venv/
+.pylibs/
+.pytest_cache/
+__pycache__/
+*.pyc
+inspection.db
+inspection.db-wal
+inspection.db-shm
+
+# 系统/编辑器
+.DS_Store
+.idea/
+.vscode/

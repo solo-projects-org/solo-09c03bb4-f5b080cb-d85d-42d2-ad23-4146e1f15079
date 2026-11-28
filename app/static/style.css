@@ -1,0 +1,57 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+header {
+  background: #14304a;
+  color: #fff;
+  padding: 20px 28px;
+}
+header h1 { margin: 0 0 6px; font-size: 22px; }
+.sub { margin: 2px 0; color: #c5d2de; font-size: 13px; }
+main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+h2 { font-size: 17px; margin: 0 0 14px; color: #14304a; }
+h3 { font-size: 14px; margin: 18px 0 8px; color: #52606d; }
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; color: #52606d; }
+input, select {
+  padding: 7px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 150px;
+}
+button {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #2b6cb0;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #22568d; }
+button.small { padding: 4px 10px; font-size: 12px; }
+.hint { font-size: 12px; color: #7b8794; margin: 8px 0 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+th, td { border: 1px solid #e4e7eb; padding: 6px 9px; text-align: left; }
+th { background: #f0f4f8; }
+.result { margin-top: 12px; font-size: 13px; }
+.ok { background: #e6f4ea; border: 1px solid #9bd3ab; color: #1e6b34; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; }
+.err { background: #fdecea; border: 1px solid #f1a9a0; color: #a1261b; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; }
+.muted { color: #9aa5b1; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+.tag-machine { background: #e3f0fd; color: #1b5fa7; }
+.tag-fabric { background: #fdf0e3; color: #a75d1b; }
+.kv { font-weight: 600; }
+.warn-row { background: #fff8e1; }

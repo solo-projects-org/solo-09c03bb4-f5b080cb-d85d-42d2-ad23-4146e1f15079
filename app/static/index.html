@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>验布热库清理 · 疵点密度报表</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <h1>验布热库清理 · 疵点密度报表</h1>
+  <p class="sub">FastAPI + SQLite ｜ 日期均为 <b>UTC 日</b>（YYYY-MM-DD）｜ 密度 = 总疵点数 ÷ 总验布米数</p>
+  <p id="utc-today" class="sub"></p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. 导入结班 CSV（每天一份）</h2>
+    <form id="import-form">
+      <label>UTC 日 <input type="date" name="day" required /></label>
+      <label>CSV 文件 <input type="file" name="file" accept=".csv,text/csv" required /></label>
+      <button type="submit">导入</button>
+    </form>
+    <p class="hint">列：机台、布种、验布米数、疵点数（支持中英文表头，或无表头四列）。已导入或已封存的日期会被拒绝。</p>
+    <div id="import-result" class="result"></div>
+    <h3>已导入日期</h3>
+    <table id="import-table"><thead><tr><th>UTC 日</th><th>行数</th><th>导入时间(UTC)</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>2. 登记密度报表</h2>
+    <form id="report-form">
+      <label>报表名称 <input type="text" name="name" placeholder="例如：一号机周密度" required /></label>
+      <label>起始日 <input type="date" name="start_day" required /></label>
+      <label>结束日 <input type="date" name="end_day" required /></label>
+      <label>机台（可选）<input type="text" name="machine" placeholder="留空=不限" /></label>
+      <label>布种（可选）<input type="text" name="fabric" placeholder="留空=不限" /></label>
+      <button type="submit">登记</button>
+    </form>
+    <p class="hint">若筛选维度超出某封存日保留的维度，会拒绝登记并指出具体日期。</p>
+    <div id="report-result" class="result"></div>
+    <h3>已登记报表</h3>
+    <table id="report-table">
+      <thead><tr><th>ID</th><th>名称</th><th>起</th><th>止</th><th>机台</th><th>布种</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>3. 封存一天（只留一份日汇总）</h2>
+    <form id="seal-form">
+      <label>UTC 日 <input type="date" name="day" required /></label>
+      <label>分组维度
+        <select name="dimension">
+          <option value="machine">按机台 machine</option>
+          <option value="fabric">按布种 fabric</option>
+        </select>
+      </label>
+      <button type="submit">提交封存</button>
+    </form>
+    <p class="hint">所选分组必须能为当天所有已登记报表供数，否则整日明细保留；失败时两种分组的取数障碍都会列出。</p>
+    <div id="seal-result" class="result"></div>
+    <h3>封存记录</h3>
+    <table id="seal-table">
+      <thead><tr><th>UTC 日</th><th>保留维度</th><th>封存时间(UTC)</th><th>汇总分组</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>4. 临时查询（试算密度）</h2>
+    <form id="query-form">
+      <label>起始日 <input type="date" name="start_day" required /></label>
+      <label>结束日 <input type="date" name="end_day" required /></label>
+      <label>机台（可选）<input type="text" name="machine" /></label>
+      <label>布种（可选）<input type="text" name="fabric" /></label>
+      <button type="submit">查询</button>
+    </form>
+    <div id="query-result" class="result"></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
