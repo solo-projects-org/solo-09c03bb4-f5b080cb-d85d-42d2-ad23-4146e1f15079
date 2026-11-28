@@ -15,6 +15,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from .db import connect
+from .import_queue import ImportGate
 
 
 class ServiceError(Exception):
@@ -159,11 +160,28 @@ def parse_csv(raw: bytes) -> list[CsvRow]:
 
 
 # ---------------------------------------------------------------- 导入
-def import_csv(day: str, raw: bytes) -> dict:
-    """按 UTC 日导入结班 CSV，每天只收一份。"""
-    parse_day(day)
-    rows = parse_csv(raw)
+#: 进程内导入闸门：同日串行、跨日最多两个 UTC 日并行（单进程服务）
+import_gate = ImportGate()
 
+
+def _day_already_settled(conn: sqlite3.Connection, day: str) -> str | None:
+    """轻量预检查：当天已入库或已封存时返回拒绝原因，否则返回 None。
+
+    只读短事务，不做任何 CSV 校验，等候中的同日文件也能立刻被退回。
+    """
+    if conn.execute(
+        "SELECT 1 FROM import_batch WHERE day=?", (day,)
+    ).fetchone():
+        return f"{day} 已导入过结班 CSV，每天只收一份"
+    if conn.execute(
+        "SELECT 1 FROM sealed_day WHERE day=?", (day,)
+    ).fetchone():
+        return f"{day} 已封存，明细热库已清理，不能再导入"
+    return None
+
+
+def _persist_import(day: str, rows: list[CsvRow]) -> dict:
+    """单事务写入明细与导入登记；任一步失败整体回滚，不留任何痕迹。"""
     conn = connect()
     try:
         # IMMEDIATE：立即拿写锁，把并发导入/封存的检查与写入串行化
@@ -195,6 +213,35 @@ def import_csv(day: str, raw: bytes) -> dict:
         raise
     finally:
         conn.close()
+
+
+def import_csv(day: str, raw: bytes) -> dict:
+    """按 UTC 日导入结班 CSV，每天只收一份。
+
+    调度由 :data:`import_gate` 控制：同日文件按到达顺序逐份处理，
+    前一份没有入库结果（成功/失败）前不校验下一份；跨日最多两个
+    UTC 日并行。已入库或已封存的同日文件在进入校验前直接退回，
+    省去 CSV 解析。
+    """
+    parse_day(day)
+    with import_gate.slot(day):
+        # 轻量预检查（只读，自动提交）：已入库/已封存直接退回，不解析 CSV
+        pre_conn = connect()
+        try:
+            reason = _day_already_settled(pre_conn, day)
+        finally:
+            pre_conn.close()
+        if reason:
+            raise ConflictError(reason)
+
+        # 扩展点：测试可覆写以模拟“大表仍在校验”的长耗时，制造并行交错
+        before_csv_parse(day)
+        rows = parse_csv(raw)  # 坏表在此抛错：明细与导入登记都不会写入
+        return _persist_import(day, rows)
+
+
+def before_csv_parse(day: str) -> None:
+    """CSV 解析前的回调，默认空操作；测试可覆写以控制并发时序。"""
 
 
 # ---------------------------------------------------------------- 报表登记

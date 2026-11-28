@@ -51,9 +51,36 @@ async function refreshImports() {
     .join("");
 }
 
+async function refreshQueue() {
+  const el = $("#import-queue");
+  if (!el) return;
+  const q = await api("/api/imports/queue");
+  const active = q.active_days.map((d) => `<span class="tag tag-machine">处理中 ${h(d)}</span>`);
+  const waiting = Object.entries(q.waiting_counts)
+    .map(([d, n]) => `<span class="tag tag-fabric">排队 ${h(d)} ×${n}</span>`);
+  if (!active.length && !waiting.length) {
+    el.className = "queue";
+    el.innerHTML = `调度：最多 ${q.max_parallel_days} 个 UTC 日并行处理，同日文件逐份排队（当前空闲）`;
+  } else {
+    el.className = "queue queue-busy";
+    el.innerHTML = `调度：最多 ${q.max_parallel_days} 个 UTC 日并行　` +
+      [...active, ...waiting].join(" ");
+  }
+}
+
+let importInFlight = 0;
+setInterval(() => {
+  if (!document.hidden) refreshQueue().catch(() => {});
+}, 1500);
+
 $("#import-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
+  const submittedDay = fd.get("day");
+  importInFlight += 1;
+  show($("#import-result"), true,
+    `已提交 ${submittedDay} 的导入，等待调度（同日逐份处理、跨日最多两日并行）……`);
+  refreshQueue().catch(() => {});
   try {
     const r = await api("/api/imports", { method: "POST", body: fd });
     show($("#import-result"), true, `导入成功：${r.day}，${r.imported_rows} 行`);
@@ -61,6 +88,9 @@ $("#import-form").addEventListener("submit", async (e) => {
     await Promise.all([refreshImports(), refreshMeta()]);
   } catch (err) {
     show($("#import-result"), false, `导入失败：${err.message}` + detailText(err.details));
+  } finally {
+    importInFlight -= 1;
+    refreshQueue().catch(() => {});
   }
 });
 
@@ -214,7 +244,7 @@ $("#query-form").addEventListener("submit", async (e) => {
 
 // ------------------------------------------------------------ 初始化
 (async function init() {
-  await Promise.all([refreshMeta(), refreshImports(), refreshReports(), refreshSeals()]).catch((e) =>
+  await Promise.all([refreshMeta(), refreshImports(), refreshReports(), refreshSeals(), refreshQueue()]).catch((e) =>
     console.error(e)
   );
 })();

@@ -21,7 +21,8 @@
       <label>CSV 文件 <input type="file" name="file" accept=".csv,text/csv" required /></label>
       <button type="submit">导入</button>
     </form>
-    <p class="hint">列：机台、布种、验布米数、疵点数（支持中英文表头，或无表头四列）。已导入或已封存的日期会被拒绝。</p>
+    <p class="hint">列：机台、布种、验布米数、疵点数（支持中英文表头，或无表头四列）。同日文件按提交先后逐份处理，跨日最多两个日期并行；已导入或已封存的日期会直接退回，不做 CSV 校验。</p>
+    <div id="import-queue" class="queue"></div>
     <div id="import-result" class="result"></div>
     <h3>已导入日期</h3>
     <table id="import-table"><thead><tr><th>UTC 日</th><th>行数</th><th>导入时间(UTC)</th></tr></thead><tbody></tbody></table>

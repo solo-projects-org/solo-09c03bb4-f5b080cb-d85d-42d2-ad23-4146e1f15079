@@ -55,3 +55,14 @@ th { background: #f0f4f8; }
 .tag-fabric { background: #fdf0e3; color: #a75d1b; }
 .kv { font-weight: 600; }
 .warn-row { background: #fff8e1; }
+.queue {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #52606d;
+  background: #f0f4f8;
+  border: 1px solid #e4e7eb;
+}
+.queue-busy { background: #eef6ff; border-color: #b9d7f5; color: #1b5fa7; }
+.queue .tag { margin-left: 6px; }

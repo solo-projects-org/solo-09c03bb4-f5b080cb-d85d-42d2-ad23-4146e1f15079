@@ -5,6 +5,7 @@ import os
 import sqlite3
 from contextlib import asynccontextmanager
 
+import anyio
 from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -64,10 +65,17 @@ class SealIn(BaseModel):
 
 
 # ---------------------------------------------------------------- 导入
-@app.post("/api/imports", summary="按 UTC 日导入结班 CSV（每天一份）")
+@app.post("/api/imports", summary="按 UTC 日导入结班 CSV（每天一份；同日排队、跨日最多两日并行）")
 async def create_import(day: str = Form(...), file: UploadFile = File(...)):
     raw = await file.read()
-    return services.import_csv(day, raw)
+    # 导入含 CSV 解析与 SQLite 写事务，放到工作线程，避免阻塞事件循环，
+    # 多个浏览器窗口的导入请求可真正并发进入调度闸门。
+    return await anyio.to_thread.run_sync(services.import_csv, day, raw)
+
+
+@app.get("/api/imports/queue", summary="查看导入调度状态（处理中/排队的 UTC 日）")
+def import_queue_status():
+    return services.import_gate.status()
 
 
 @app.get("/api/imports", summary="查看已导入日期")
